@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  ams OSRAM TMF8829 direct time-of-flight (dToF) sensor on SPI.
+
+  The device uses SPI mode 0 (CPOL = 0, CPHA = 0). A register read is
+  four bytes long and must stay inside a single chip-select assertion.
+
+compatible: "ams,tmf8829"
+
+include: [spi-device.yaml]
+
+properties:
+  int-gpios:
+    type: phandle-array
+    description: |
+      INT/GPIO6 open-drain, active-low interrupt output. Optional; this
+      driver polls the status registers instead.
+
+  enable-gpios:
+    type: phandle-array
+    description: |
+      EN input, active high. Optional; leave it out when the module ties
+      the pin to VDD.

@@ -1,0 +1,8 @@
+/build/
+/.cache/
+/temp/
+*.o
+*.d
+*.elf
+*.bin
+*.hex

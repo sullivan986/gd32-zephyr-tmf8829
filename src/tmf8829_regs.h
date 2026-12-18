@@ -1,0 +1,168 @@
+/*
+ * TMF8829 register map and protocol constants.
+ *
+ * Sources: TMF8829 datasheet DS001140 v2-00 and the ams OSRAM reference
+ * driver (github.com/ams-OSRAM/tmf8829_driver_linux_userspace).
+ */
+
+#ifndef TMF8829_REGS_H
+#define TMF8829_REGS_H
+
+/* SPI framing, datasheet 7.11.1 / 7.11.2 */
+#define TMF8829_SPI_WRITE 0x02U
+#define TMF8829_SPI_READ 0x03U
+
+/* Host registers, datasheet 8.1 */
+#define TMF8829_REG_APP_ID 0x00U
+#define TMF8829_REG_MAJOR 0x01U
+#define TMF8829_REG_MINOR 0x02U
+#define TMF8829_REG_MEASURE_STATUS 0x05U
+#define TMF8829_REG_ALGORITHM_STATUS 0x06U
+#define TMF8829_REG_CALIBRATION_STATUS 0x07U
+#define TMF8829_REG_CMD_STAT 0x08U
+#define TMF8829_REG_PAYLOAD 0x09U
+#define TMF8829_REG_ADDRESS0 0x0AU
+#define TMF8829_REG_WORD_SIZE0 0x0EU
+#define TMF8829_REG_CID_RID 0x20U
+#define TMF8829_REG_I2C_DEVADDR 0xE0U
+#define TMF8829_REG_INT_STATUS 0xE1U
+#define TMF8829_REG_INT_ENAB 0xE2U
+#define TMF8829_REG_ID 0xE3U
+#define TMF8829_REG_REVID 0xE4U
+#define TMF8829_REG_INTERFACE 0xE9U
+#define TMF8829_REG_RESET 0xF7U
+#define TMF8829_REG_ENABLE 0xF8U
+#define TMF8829_REG_FIFOSTATUS 0xFAU
+#define TMF8829_REG_FIFO 0xFFU
+
+/*
+ * Reading from FIFOSTATUS returns the 5 byte pre-header (FIFOSTATUS plus
+ * the four systick bytes), then the frame. FIFO data is read from 0xFF.
+ */
+#define TMF8829_PRE_HEADER_SIZE 5U
+#define TMF8829_FRAME_HEADER_SIZE 16U
+#define TMF8829_FRAME_FOOTER_SIZE 12U
+#define TMF8829_FRAME_EOF 0xE0F7U
+#define TMF8829_FID_MASK 0xF0U
+#define TMF8829_FID_RESULTS 0x10U
+#define TMF8829_FID_HISTOGRAMS 0x20U
+#define TMF8829_FPM_MASK 0x0FU
+#define TMF8829_FPM_8X8A 0U
+#define TMF8829_FPM_8X8B 1U
+#define TMF8829_FPM_16X16 2U
+#define TMF8829_FPM_32X32 3U
+#define TMF8829_FPM_32X32S 4U
+#define TMF8829_FPM_48X32 5U
+
+#define TMF8829_CHIP_ID 0x9EU
+#define TMF8829_APP_ID_BOOTLOADER 0x80U
+#define TMF8829_APP_ID_APPLICATION 0x01U
+
+#define TMF8829_ENABLE_CPU_READY 0x80U
+#define TMF8829_ENABLE_POWERUP_SELECT 0x30U
+#define TMF8829_ENABLE_POWERUP_SELECT_BOOTLOADER 0x10U
+#define TMF8829_ENABLE_POWERUP_SELECT_RAM 0x20U
+#define TMF8829_ENABLE_PON 0x04U
+#define TMF8829_ENABLE_POFF 0x08U
+
+#define TMF8829_RESET_HARD 0x80U
+#define TMF8829_RESET_SOFT 0x40U
+
+/* Bootloader commands, written to CMD_STAT then polled until READY */
+#define TMF8829_BL_CMD_START_RAM_APP 0x16U
+#define TMF8829_BL_CMD_START_ROM_APP 0x17U
+#define TMF8829_BL_CMD_SPI_OFF 0x20U
+#define TMF8829_BL_CMD_I2C_OFF 0x22U
+#define TMF8829_BL_CMD_W_RAM_BOTH 0x42U
+#define TMF8829_BL_CMD_ADDR_RAM 0x43U
+#define TMF8829_BL_CMD_FIFO_BOTH 0x45U
+
+/* Bootloader status codes read back from CMD_STAT */
+#define TMF8829_BL_STAT_READY 0x00U
+#define TMF8829_BL_STAT_ERR_PARAM 0x01U
+#define TMF8829_BL_STAT_ERR_ADDR 0x02U
+#define TMF8829_BL_STAT_ERR_SIZE 0x03U
+#define TMF8829_BL_STAT_ERR_FIFO 0x04U
+
+/* BL_MAX_DATA_PAYLOAD for the RAM write command */
+#define TMF8829_BL_MAX_PAYLOAD 128U
+
+/* FIFOSTATUS bits, datasheet table 39 */
+#define TMF8829_FIFOSTATUS_DMA_BUSY 0x02U
+
+/* Application commands, datasheet table 15 */
+#define TMF8829_CMD_MEASURE 0x10U
+#define TMF8829_CMD_CLEAR_STATUS 0x11U
+#define TMF8829_CMD_WRITE_PAGE_AND_MEASURE 0x14U
+#define TMF8829_CMD_WRITE_PAGE 0x15U
+#define TMF8829_CMD_LOAD_CFG_8X8 0x40U
+#define TMF8829_CMD_LOAD_CFG_8X8_HIGH_ACCURACY 0x42U
+#define TMF8829_CMD_LOAD_CFG_16X16 0x43U
+#define TMF8829_CMD_LOAD_CFG_16X16_HIGH_ACCURACY 0x44U
+#define TMF8829_CMD_LOAD_CFG_32X32 0x45U
+#define TMF8829_CMD_LOAD_CFG_48X32 0x47U
+#define TMF8829_CMD_LOAD_CFG_48X32_HIGH_ACCURACY 0x48U
+#define TMF8829_CMD_STOP 0xFFU
+#define TMF8829_APP_STAT_OK 0x00U
+#define TMF8829_APP_STAT_ACCEPTED 0x01U
+
+/* Configuration page, valid after a CMD_LOAD_CFG_* command, datasheet 8.2 */
+#define TMF8829_CFG_PERIOD_MS_LSB 0x22U
+#define TMF8829_CFG_PERIOD_MS_MSB 0x23U
+#define TMF8829_CFG_KILO_ITERATIONS_LSB 0x24U
+#define TMF8829_CFG_KILO_ITERATIONS_MSB 0x25U
+#define TMF8829_CFG_FP_MODE 0x26U
+#define TMF8829_CFG_REF_SPAD_SELECT 0x28U
+#define TMF8829_CFG_SPAD_DEADTIME 0x29U
+#define TMF8829_CFG_RESULT_FORMAT 0x2AU
+#define TMF8829_CFG_DUMP_HISTOGRAMS 0x2BU
+#define TMF8829_CFG_VCSEL_ON 0x30U
+#define TMF8829_CFG_VCDRV 0x32U
+#define TMF8829_CFG_VCDRV_2 0x33U
+#define TMF8829_CFG_VCDRV_3 0x34U
+#define TMF8829_VCSEL_PERIOD_LSB 0x36U
+#define TMF8829_VCSEL_PERIOD_MSB 0x37U
+#define TMF8829_CFG_ALG_PEAK_BINS 0x50U
+#define TMF8829_CFG_ALG_REF_PEAK_BINS 0x51U
+#define TMF8829_CFG_ALG_DISTANCE 0x52U
+#define TMF8829_CFG_ALG_CONFIDENCE_THRESHOLD 0x53U
+
+/* TMF8829_CFG_RESULT_FORMAT bits, datasheet table 53 */
+#define TMF8829_FMT_NR_PEAKS 0x07U
+#define TMF8829_FMT_SIGNAL 0x08U
+#define TMF8829_FMT_NOISE 0x10U
+#define TMF8829_FMT_XTALK 0x20U
+
+/* Application status registers report 0 when there is no error. */
+#define TMF8829_STATUS_SUCCESS 0x00U
+
+/* A published frame is limited to 8192 bytes, datasheet 4.3 */
+#define TMF8829_FRAME_MAX 8192U
+
+/* Confidence decoding, host driver note 4.6.4.2 */
+#define TMF8829_CONF_BREAKPOINT 40U
+#define TMF8829_CONF_GROWTH 1.053676f
+
+/* Result frame footer status, from the reference frame parser */
+#define TMF8829_FRAME_VALID 0x01U
+#define TMF8829_FRAME_ABORTED 0xC0U
+#define TMF8829_FRAME_WARN_HV_CP_OVERLOAD 0x08U
+#define TMF8829_FRAME_WARN_VCDRV_OVERLOAD 0x10U
+#define TMF8829_FRAME_WARN_VCDRV_BURST 0x20U
+
+/* Distances are reported in quarter millimetres */
+#define TMF8829_DISTANCE_DIV 4U
+
+/*
+ * A histogram frame starts with four reference histograms of 64 bins each,
+ * three bytes per bin, which do not pass through the external optics.
+ */
+#define TMF8829_HISTOGRAM_REF_BYTES (4U * 64U * 3U)
+#define TMF8829_HISTOGRAM_BIN_BYTES 3U
+
+/* 48x32 result format: two result frames of 48 columns by 16 rows */
+#define TMF8829_COLS 48
+#define TMF8829_ROWS 32
+#define TMF8829_ROWS_PER_FRAME 16
+
+#endif /* TMF8829_REGS_H */

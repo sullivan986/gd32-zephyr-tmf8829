@@ -1,0 +1,82 @@
+/*
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Wiring for the Yinghuo GD32VW553-IOT-V2 board:
+ *
+ *   fp-133hsc01g (ST7789, 1.3" 240x240, 12 pin, 4-wire SPI)
+ *     SCL  (pin 9)  -> PA11  SPI0_SCK  (AF0)
+ *     SDA  (pin 10) -> PA9   SPI0_MOSI (AF0)
+ *     CS   (pin 8)  -> PA12  GPIO, cs-gpios index 0
+ *     D/C  (pin 7)  -> PA13  GPIO
+ *     RESET(pin 11) -> PA14  GPIO
+ *     VDD  (pin 4)  -> 3V3, GND (1/5/6/12) -> GND, LEDA/LEDK -> backlight
+ *
+ *   TMF8829 (on SPI0, shared MISO)
+ *     SCLK/GPIO2    -> PA11  SPI0_SCK
+ *     MOSI/GPIO0    -> PA9   SPI0_MOSI
+ *     MISO/GPIO3    -> PA10  SPI0_MISO
+ *     CSN/GPIO1     -> PA15  GPIO, cs-gpios index 1
+ *     EN            -> 3V3
+ *     INT           -> not connected (the driver polls)
+ */
+
+#include <zephyr/dt-bindings/gpio/gpio.h>
+#include <zephyr/dt-bindings/display/panel.h>
+
+/ {
+        chosen {
+                zephyr,display = &st7789v;
+        };
+
+        /* Zephyr MIPI-DBI controller emulated on SPI0 (4-wire Mode C1). */
+        mipi_dbi_spi0: mipi-dbi-spi {
+                compatible = "zephyr,mipi-dbi-spi";
+                spi-dev = <&spi0>;
+                dc-gpios = <&gpioa 13 GPIO_ACTIVE_HIGH>;
+                reset-gpios = <&gpioa 14 GPIO_ACTIVE_LOW>;
+                write-only;
+                #address-cells = <1>;
+                #size-cells = <0>;
+
+                st7789v: st7789v@0 {
+                        compatible = "sitronix,st7789v";
+                        reg = <0>;
+                        mipi-max-frequency = <20000000>;
+                        mipi-mode = "MIPI_DBI_MODE_SPI_4WIRE";
+                        /* ST7789 4-wire serial interface runs in mode 3. */
+                        mipi-cpol;
+                        mipi-cpha;
+                        width = <240>;
+                        height = <240>;
+                        x-offset = <0>;
+                        y-offset = <0>;
+                        vcom = <0x19>;
+                        gctrl = <0x35>;
+                        vrhs = <0x12>;
+                        vdvs = <0x20>;
+                        mdac = <0x00>;
+                        gamma = <0x01>;
+                        lcm = <0x2c>;
+                        pixel-format = <PANEL_PIXEL_FORMAT_RGB_565>;
+                        porch-param = [0c 0c 00 33 33];
+                        cmd2en-param = [5a 69 02 01];
+                        pwctrl1-param = [a4 a1];
+                        pvgam-param = [d0 04 0d 11 13 2b 3f 54 4c 18 0d 0b 1f 23];
+                        nvgam-param = [d0 04 0c 11 13 2c 3f 44 51 2f 1f 1f 20 23];
+                        ram-param = [00 f0];
+                        rgb-param = [cd 08 14];
+                };
+        };
+};
+
+&spi0 {
+        /* index 0 = LCD (st7789v reg 0), index 1 = TMF8829 */
+        cs-gpios = <&gpioa 12 GPIO_ACTIVE_LOW>,
+                   <&gpioa 15 GPIO_ACTIVE_LOW>;
+
+        tmf8829: tmf8829@1 {
+                compatible = "ams,tmf8829";
+                reg = <1>;
+                spi-max-frequency = <10000000>;
+        };
+};
